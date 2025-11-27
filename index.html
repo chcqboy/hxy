@@ -169,7 +169,7 @@
             <button class="quiz-btn" id="yesQuiz">想了</button>
             <button class="quiz-btn" id="noQuiz">不想</button>
         </div>
-        <div class="warning-text" id="warning">你是不是想被抽了哦！</div>
+        <div class="warning-text" id="warning">你是不是想被抽了！</div>
     </div>
 
     <!-- 弹窗容器 -->
@@ -178,10 +178,9 @@
     <script>
         // 🌟 专属词汇替换区 🌟
         const romanceWords = [
-            "小笨蛋", "小傻瓜", "小小猪", "长情是最好的告白", 
-            "一直想你啦", "一起看电影吧", "余生请多指教", "你也是我的光哦",
-            "今天也想你", "我好幸运呢", "路上共撑一把伞", "我们都好幸运呢"
-            "爱会延续", "我会一直", "前路有我", "前路有你"
+            "小笨蛋", "第一次牵手", "海边看日出", "奶茶分你半杯", 
+            "专属抱抱", "一起看电影", "余生请多指教", "你是我的光",
+            "今天也想你", "奶茶三分糖", "雨天共撑一把伞", "专属昵称"
         ];
 
         // 随机暖色数组
@@ -286,5 +285,4 @@
             createRomanceWord();
             setTimeout(randomCreate, Math.random() * 1000 + 500);
         }
-
     </script>
