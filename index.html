@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码隐藏浪漫弹窗</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #fef7fb; /* 淡粉色背景 */
+            overflow: hidden; 
+            font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+        }
+        /* 密码加密验证界面 */
+        .encrypt-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 200; /* 最高层级，优先显示 */
+        }
+        .encrypt-question {
+            font-size: 32px;
+            color: #e53e3e;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        .encrypt-input {
+            width: 280px;
+            height: 60px;
+            padding: 0 20px;
+            border: 3px solid #fed7aa;
+            border-radius: 30px;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+            outline: none;
+        }
+        .encrypt-btn {
+            width: 150px;
+            height: 60px;
+            border: none;
+            border-radius: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #fed7aa;
+            color: #d97706;
+            transition: all 0.3s ease;
+        }
+        .encrypt-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .encrypt-error {
+            color: #dc2626;
+            font-size: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        /* 问答界面样式（初始隐藏） */
+        .quiz-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 100;
+            display: none; /* 仅密码正确后显示 */
+        }
+        .quiz-question {
+            font-size: 36px;
+            color: #e53e3e;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+        .quiz-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .quiz-btn {
+            width: 180px;
+            height: 70px;
+            margin: 0 auto;
+            border: none;
+            border-radius: 35px;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #fed7aa;
+            color: #d97706;
+            transition: all 0.3s ease;
+        }
+        .quiz-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        /* 警告语+震动放大动画 */
+        .warning-text {
+            color: #dc2626;
+            font-size: 24px;
+            margin-top: 30px;
+            display: none;
+            font-weight: bold;
+        }
+        @keyframes shakeAndScale {
+            0%, 100% { transform: translateX(0) scale(1); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px) scale(1.3); }
+            20%, 40%, 60%, 80% { transform: translateX(8px) scale(1.3); }
+        }
+        .shake-scale {
+            animation: shakeAndScale 0.5s ease-in-out;
+        }
+        /* 弹窗容器（初始隐藏） */
+        .romance-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: none;
+        }
+        /* 对话框样式 */
+        .romance-word {
+            position: absolute;
+            font-weight: bold;
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: scale(0);
+            z-index: 1;
+        }
+        /* 4种随机出场动画 */
+        @keyframes popup1 { /* 弹跳弹出 */
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes popup2 { /* 旋转弹出 */
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+        @keyframes popup3 { /* 淡入上移 */
+            0% { transform: translateY(30px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes popup4 { /* 左右摇摆弹出 */
+            0% { transform: scale(0) translateX(-20px); opacity: 0; }
+            50% { transform: scale(0.8) translateX(10px); opacity: 0.6; }
+            100% { transform: scale(1) translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 密码加密验证界面 -->
+    <div class="encrypt-container" id="encrypt">
+        <div class="encrypt-question">请输入验证密码（数字）</div>
+        <input type="text" class="encrypt-input" id="pwdInput" placeholder="例如：20061106" maxlength="8">
+        <br>
+        <button class="encrypt-btn" id="verifyBtn">验证</button>
+        <div class="encrypt-error" id="encryptError">你是不是小傻🐷，你男人的都忘记了</div>
+    </div>
+
+    <!-- 问答界面 -->
+    <div class="quiz-container" id="quiz">
+        <div class="quiz-question">想我了吗？</div>
+        <div class="quiz-btn-group">
+            <button class="quiz-btn" id="yesQuiz">想了</button>
+            <button class="quiz-btn" id="noQuiz">不想</button>
+        </div>
+        <div class="warning-text" id="warning">你是不是想被抽了哦！</div>
+    </div>
+
+    <!-- 弹窗容器 -->
+    <div class="romance-container" id="container"></div>
+
+    <script>
+        // 🌟 专属词汇替换区 🌟
+        const romanceWords = [
+            "小笨蛋", "小傻瓜", "小小猪", "长情是最好的告白", 
+            "一直想你啦", "一起看电影吧", "余生请多指教", "你也是我的光哦",
+            "今天也想你", "我好幸运呢", "路上共撑一把伞", "我们都好幸运呢"
+            "爱会延续", "我会一直", "前路有我", "前路有你"
+        ];
+
+        // 随机暖色数组
+        const warmColors = [
+            '#ffedd5', '#fed7aa', '#fdba74', '#fb923c', 
+            '#fda4af', '#fecdd3', '#f87171', '#fca5a5'
+        ];
+
+        // Base64解密函数（用于解密隐藏的密码）
+        function base64Decode(str) {
+            return decodeURIComponent(atob(str).split('').map(c => {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+        }
+
+        // 密码加密验证逻辑
+        const encryptContainer = document.getElementById('encrypt');
+        const quizContainer = document.getElementById('quiz');
+        const pwdInput = document.getElementById('pwdInput');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const encryptError = document.getElementById('encryptError');
+        
+        // 👇👇👇 加密后的密码（明文19910907不可见）👇👇👇
+        const ENCRYPTED_PWD = 'MTk5MTA5MDc='; 
+        // 👆👆👆 修改密码时，先将新明文Base64编码后替换这里 👆👆👆
+
+        // 验证按钮点击事件
+        verifyBtn.addEventListener('click', verifyPwd);
+        // 回车触发验证
+        pwdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') verifyPwd();
+        });
+
+        // 密码验证函数（自动解密比对）
+        function verifyPwd() {
+            const inputVal = pwdInput.value.trim();
+            const correctPwd = base64Decode(ENCRYPTED_PWD); // 解密得到明文19910907
+            if (inputVal === correctPwd) {
+                encryptContainer.style.display = 'none'; 
+                quizContainer.style.display = 'block'; // 仅正确密码可进入问答
+            } else {
+                encryptError.style.display = 'block'; // 错误提示显示2秒
+                setTimeout(() => {
+                    encryptError.style.display = 'none';
+                }, 2000);
+                pwdInput.value = ''; // 清空输入框，强制重新输入
+            }
+        }
+
+        // 问答交互逻辑
+        const romanceContainer = document.getElementById('container');
+        const yesBtn = document.getElementById('yesQuiz');
+        const noBtn = document.getElementById('noQuiz');
+        const warningText = document.getElementById('warning');
+
+        yesBtn.addEventListener('click', () => {
+            quizContainer.style.display = 'none';
+            romanceContainer.style.display = 'block';
+            randomCreate();
+        });
+
+        noBtn.addEventListener('click', () => {
+            warningText.style.display = 'block';
+            warningText.classList.add('shake-scale');
+            setTimeout(() => {
+                warningText.classList.remove('shake-scale');
+                warningText.style.display = 'none';
+            }, 3000);
+        });
+
+        // 随机位置生成
+        function getRandomPos() {
+            const x = Math.random() * 90;
+            const y = Math.random() * 90;
+            return { x: `${x}vw`, y: `${y}vh` };
+        }
+
+        // 生成浪漫词汇弹窗
+        function createRomanceWord() {
+            const container = document.getElementById('container');
+            const wordElem = document.createElement('div');
+            wordElem.classList.add('romance-word');
+
+            const randomWord = romanceWords[Math.floor(Math.random() * romanceWords.length)];
+            const randomColor = warmColors[Math.floor(Math.random() * warmColors.length)];
+            const { x, y } = getRandomPos();
+            const size = Math.random() * 6 + 14;
+            const animations = ['popup1', 'popup2', 'popup3', 'popup4'];
+            const randomAnim = animations[Math.floor(Math.random() * animations.length)];
+
+            wordElem.innerText = randomWord;
+            wordElem.style.backgroundColor = randomColor;
+            wordElem.style.left = x;
+            wordElem.style.top = y;
+            wordElem.style.fontSize = `${size}px`;
+            wordElem.style.animation = `${randomAnim} 1s ease-in-out forwards`;
+            container.appendChild(wordElem);
+        }
+
+        // 弹窗生成逻辑
+        function randomCreate() {
+            createRomanceWord();
+            setTimeout(randomCreate, Math.random() * 1000 + 500);
+        }
+    </script>
